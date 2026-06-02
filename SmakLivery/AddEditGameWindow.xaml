@@ -1,0 +1,136 @@
+﻿<Window x:Class="SmakLivery.AddEditGameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        xmlns:local="clr-namespace:SmakLivery"
+        mc:Ignorable="d"
+        Title="Добавление/Редактирование игры" Height="550" Width="600">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="MinWidth" Value="120"/>
+            <Setter Property="Margin" Value="8,0"/>
+        </Style>
+
+        <local:GenreDisplayConverter x:Key="GenreDisplayConverter" />
+        
+        <ObjectDataProvider x:Key="GenreValues"
+                            MethodName="GetValues"
+                            ObjectType="{x:Type sys:Enum}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="local:Genre" />
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <StackPanel x:Name="Form" Orientation="Vertical" Margin="12">
+                <TextBlock Text="Информация об игре" Margin="0,0,0,12" TextAlignment="Center" FontWeight="Bold" FontSize="16"/>
+
+                <TextBlock Text="Id:" />
+                <TextBox Text="{Binding Game.Id, UpdateSourceTrigger=PropertyChanged}"
+                         IsReadOnly="True" Background="LightGray"/>
+
+                <TextBlock Text="Название игры:" />
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+
+                <TextBlock Text="Жанр:" />
+                <ComboBox x:Name="GenreComboBox"
+                        ItemsSource="{Binding Source={StaticResource GenreValues}}"
+                        SelectedItem="{Binding Genre, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource GenreDisplayConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+              
+                <TextBlock Text="Игрок:" FontWeight="Bold" Margin="0,12,0,4"/>
+
+                <ComboBox x:Name="PlayerComboBox"
+                          ItemsSource="{Binding DataContext.Players, RelativeSource={RelativeSource AncestorType=Window}, 
+                                                UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                          SelectedValue="{Binding DataContext.Game.PlayerId, RelativeSource={RelativeSource AncestorType=Window}, 
+                                                  UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                          SelectedValuePath="Id"
+                          DisplayMemberPath="Nickname"
+                          IsTextSearchEnabled="True"
+                          MinHeight="30">   
+                    <ComboBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel/>
+                        </ItemsPanelTemplate>
+                    </ComboBox.ItemsPanel>
+                </ComboBox>
+
+                <TextBlock Text="Или добавьте нового игрока:" Margin="0,8,0,4"/>
+
+                <TextBlock Text="Никнейм:"/>
+                <TextBox Text="{Binding DataContext.NewPlayerNick, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+
+                <TextBlock Text="Уровень:"/>
+                <TextBox Text="{Binding DataContext.NewPlayerLevel, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+
+                <Button Content="+ Добавить игрока"
+                        Command="{Binding DataContext.AddPlayerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        HorizontalAlignment="Left"
+                        Margin="0,8,0,12"
+                        Padding="10,5"
+                        MinWidth="150"/>
+
+                <GroupBox Header="Все игроки в системе" Margin="0,12,0,0">
+                    <DataGrid ItemsSource="{Binding DataContext.Players, RelativeSource={RelativeSource AncestorType=Window}}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              Height="150"
+                              Margin="5">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                            <DataGridTextColumn Header="Никнейм" Binding="{Binding Nickname}" Width="150"/>
+                            <DataGridTextColumn Header="Уровень" Binding="{Binding Level}" Width="80"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </GroupBox>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,12,12">
+                <Button Content="Отменить"
+                        Click="Cancel_Click"
+                        IsCancel="True"/>
+                <Button Content="{Binding SaveButtonText}"
+                        Click="Save_Click"
+                        IsDefault="True"
+                        FontWeight="Bold"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
